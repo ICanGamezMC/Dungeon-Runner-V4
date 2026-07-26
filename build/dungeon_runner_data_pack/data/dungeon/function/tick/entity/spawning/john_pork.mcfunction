@@ -1,0 +1,1 @@
+summon husk ~ ~ ~ {data:{name:"JOHN PORK"},Health:10,attributes:[{id:max_health,base:10}],drop_chances:{mainhand:0f,offhand:0f,head:0f,chest:0f,legs:0f,feet:0f,body:0f,saddle:0f},equipment:{mainhand:{id:acacia_boat}}}

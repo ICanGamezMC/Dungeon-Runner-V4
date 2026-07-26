@@ -1,0 +1,7 @@
+
+
+
+
+
+function dungeon:item/ability/fire_starter:
+    say hi

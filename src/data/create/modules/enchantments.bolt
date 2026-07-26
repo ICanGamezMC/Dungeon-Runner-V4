@@ -1,0 +1,139 @@
+from beet import Enchantment
+
+
+
+ctx.data["dungeon:ability/checker/hit_block"] = Enchantment({
+  "description": "",
+  "supported_items": [
+    "minecraft:bow",
+    "minecraft:stick",
+    "minecraft:crossbow"
+  ],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 0,
+  "slots": [],
+  "effects": {
+    "minecraft:hit_block": [
+      {
+        "effect": {
+          "type": "minecraft:run_function",
+          "function": "dungeon:item/main_checker"
+        }
+      }
+    ]
+  }
+})
+
+
+ctx.data["dungeon:ability/checker/defeat_enemy_effect_player"] = Enchantment({
+  "description": "",
+  "supported_items": [
+    "minecraft:bow",
+    "minecraft:stick",
+    "minecraft:crossbow"
+  ],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 0,
+  "slots": [],
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "effect": {
+          "type": "minecraft:run_function",
+          "function": "dungeon:item/main_checker"
+        },
+        "enchanted": "attacker",
+        "affected": "attacker"
+      }
+    ]
+  }
+})
+
+ctx.data["dungeon:ability/checker/defeat_enemy_effect_enemy"] = Enchantment({
+  "description": "",
+  "supported_items": [
+    "minecraft:bow",
+    "minecraft:stick",
+    "minecraft:crossbow"
+  ],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 0,
+  "slots": [],
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "effect": {
+          "type": "minecraft:run_function",
+          "function": "dungeon:item/main_checker"
+        },
+        "enchanted": "attacker",
+        "affected": "victim"
+      }
+    ]
+  }
+})
+
+ctx.data["dungeon:ability/checker/tick"] = Enchantment({
+  "description": "",
+  "supported_items": [
+    "minecraft:bow",
+    "minecraft:stick",
+    "minecraft:crossbow"
+  ],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 0,
+  "slots": [],
+  "effects": {
+    "minecraft:tick": [
+      {
+        "effect": {
+          "type": "minecraft:run_function",
+          "function": "dungeon:item/main_checker"
+        }
+      }
+    ]
+  }
+})
+
+#ctx.data["dungeon:ability/checker/hit_block"] = Enchantment()
+
+
+
+
+

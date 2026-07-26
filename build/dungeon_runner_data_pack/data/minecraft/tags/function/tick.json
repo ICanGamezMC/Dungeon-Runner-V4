@@ -1,0 +1,10 @@
+{
+  "values": [
+    "dungeon:load/tick",
+    "dungeon:tick/stat/defense_calculate",
+    "dungeon:tick/stat/damage_calculate",
+    "dungeon:tick/timer",
+    "dungeon:tick",
+    "dungeon:tick/stat/overflow_corrector"
+  ]
+}

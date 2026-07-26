@@ -1,0 +1,11 @@
+{
+  "function": "minecraft:set_lore",
+  "mode": "append",
+  "lore": [
+    {
+      "text": "+5 Fire Damage",
+      "color": "gold",
+      "italic": false
+    }
+  ]
+}

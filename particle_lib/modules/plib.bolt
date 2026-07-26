@@ -1,0 +1,36 @@
+from particle_lib:basic_objects import Line3D, Circle3D, Sphere3D, Plane3D ,Square3D, Triangle3D, Pentagram3D, Hexagon3D, Polygon3D
+from particle_lib:rotate_objects import Rotate_Particles
+from particle_lib:3d_render import Polygon_MeshFromPoints
+from particle_lib:particle_simple import Dust_Particle
+#from particle_lib:animate import ParticleShape
+from particle_lib:advanced_function import Relative_PConvert, Rotated_RelativePConvert
+#from particle_lib.modules.test import test
+
+
+class ParticleLibrary:
+    def __init__(self):
+        self.Rotate_Particles = Rotate_Particles
+        self.Line3D = Line3D
+        self.Circle3D = Circle3D
+        self.Polygon_MeshFromPoints = Polygon_MeshFromPoints
+        self.Sphere3D = Sphere3D
+        self.Triangle3D = Triangle3D
+        self.Plane3D = Plane3D
+        self.Pentagram3D = Pentagram3D
+        self.Hexagon3D = Hexagon3D
+        self.Square3D = Square3D
+        self.Polygon3D = Polygon3D
+        #self.ParticleShape = ParticleShape
+        self.Dust_Particle = Dust_Particle
+        self.Relative_PConvert = Relative_PConvert
+        self.Rotated_RelativePConvert = Rotated_RelativePConvert
+        append function_tag minecraft:load {
+        "values": [
+        "particle_lib:load"
+        ]
+        }
+        function particle_lib:load:
+            #This is for everything that allows particles to have animation, removing this removes universe 42
+            scoreboard objectives add Particle_Timer dummy "Particle_Timer"
+
+

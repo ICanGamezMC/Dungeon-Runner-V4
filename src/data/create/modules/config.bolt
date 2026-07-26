@@ -1,0 +1,78 @@
+#This is config for beet
+
+
+
+Demo_Item = {
+    item_name:"Demo Item",
+    damage:5,
+    strength:25,
+    defence:5,
+    health:4,
+    health_regen:1,
+    mana:100,
+    mana_regen:2,
+    rarity:"uncommon",
+
+    ability : {
+        name:"test",
+        description:"this is a/ndescription for doing basic things",
+        requirement:"hurt_entity",
+        output:""
+    }
+}
+
+Demo_Item2 = {
+    item_name:"Demo Item2",
+    damage:1,
+    mana:20,
+    health:1,
+    defence:120,
+    rarity:"common"
+}
+
+
+
+__ITEM__ = [
+    Demo_Item,
+    Demo_Item2
+]
+
+
+
+
+
+
+
+
+zombie = {
+    health:10,
+    name:"JOHN PORK",
+    type:"husk",
+    nbt:"equipment:{mainhand:{id:acacia_boat}}"
+}
+
+
+
+__MOB__ = [
+    zombie
+]
+
+
+
+
+
+
+
+def rarity_helper(text:str)->str:
+    output = ""
+    if text == "common":
+        output = "white"
+    elif text == "uncommon":
+        output = "green"
+    elif text == "rare":
+        output = "aqua"
+    elif text == "epic":
+        output = "light_purple"
+    elif text == "legendary":
+        output = "gold"
+    return output

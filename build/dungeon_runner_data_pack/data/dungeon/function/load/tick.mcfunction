@@ -1,0 +1,2 @@
+execute as @a[tag=!first_join] at @s run function dungeon:load/first_join
+execute as @a run title @s actionbar ["", {text: "Health: ", color: "red"}, {score: {name: "@s", objective: "health"}, color: "red"}, {text: " ", color: "red"}, "| ", {text: "Defence: ", color: "blue"}, {score: {name: "@s", objective: "maxdefence"}, color: "blue"}, {text: " ", color: "blue"}, "| ", {text: "Mana: ", color: "light_purple"}, {score: {name: "@s", objective: "mana"}, color: "light_purple"}]

@@ -1,0 +1,6 @@
+{
+  "values": [
+    "dungeon:load/scoreboards",
+    "dungeon:tick/stat/regen"
+  ]
+}

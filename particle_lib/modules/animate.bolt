@@ -1,0 +1,80 @@
+class ParticleShape:
+    def __init__(self, shape, selector="@a", timer_score="Particle_Timer"):
+        """
+        :param shape: Object providing .generate().values() for (x,y,z) coordinates
+        :param selector: selector or player name string, e.g. "@a", "@s", "@e[type=armor_stand]", "PlayerName"
+        :param timer_score: scoreboard used to animate particles
+        """
+        self.shape = shape
+        self.selector = selector
+        self.timer_score = timer_score
+
+    def spawn_particles(self, particle="flame", relative=False):
+        """
+        Directly outputs raw execute/run particle commands at top level.
+        """
+        pts = list(self.shape.generate().values())
+        i = 1
+        for x, y, z in pts:
+            x_raw = round(x, 3)
+            y_raw = round(y, 3)
+            z_raw = round(z, 3)
+            match_score = i
+            if relative:
+                execute if score self.selector self.timer_score matches match_score run particle particle ^x_raw ^y_raw ^z_raw 0 0 0 0 1
+            else:
+                execute if score self.selector self.timer_score matches match_score run particle particle x_raw y_raw z_raw 0 0 0 0 1
+            i += 1
+
+    def spawn_gradient_particles(self, gradients, scale=1.0, relative=False):
+        """
+        Directly outputs raw execute/run dust particle commands at top level.
+        """
+        if not gradients or len(gradients) < 2:
+            return
+
+        pts = list(self.shape.generate().values())
+        total = len(pts)
+        if total == 0:
+            return
+
+        index = 0
+        grad_count = len(gradients)
+        for x, y, z in pts:
+            # t along the shape [0..1]
+            t = index / (total - 1) 
+            if total > 1:
+                pass
+            else:
+                0.0
+
+            seg_len = 1.0 / (grad_count - 1)
+            seg = int(t / seg_len)
+            if seg >= grad_count - 1:
+                seg = grad_count - 2
+            local_t = (t - seg * seg_len) / seg_len
+
+            r1, g1, b1 = gradients[seg]
+            r2, g2, b2 = gradients[seg + 1]
+
+            r = round(r1 + (r2 - r1) * local_t, 3)
+            g = round(g1 + (g2 - g1) * local_t, 3)
+            b = round(b1 + (b2 - b1) * local_t, 3)
+            s = round(scale, 3)
+
+            x_raw = round(x, 3)
+            y_raw = round(y, 3)
+            z_raw = round(z, 3)
+            match_score = index + 1
+
+            dust_nbt = "dust{color:[" + str(r) + "," + str(g) + "," + str(b) + "],scale:" + str(s) + "}"
+
+            if relative:
+                execute if score self.selector self.timer_score matches match_score run particle dust_nbt ^x_raw ^y_raw ^z_raw 0 0 0 0 1
+            else:
+                execute if score self.selector self.timer_score matches match_score run particle dust_nbt x_raw y_raw z_raw 0 0 0 0 1
+
+            index += 1
+
+
+

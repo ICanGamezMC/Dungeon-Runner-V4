@@ -1,0 +1,519 @@
+
+
+
+import create:enchantments as enchant
+import create:advancement as advancement
+import math
+import create:config as config
+import create:item_lore as lore
+import create:ability as ability
+#from src.data.create.modules.lib_test.my_test_lib import test 
+from beet import Enchantment, ItemModifier, LootTable, Context, Function
+
+
+rarity_helper = config["rarity_helper"]
+lore_helper = lore["get_item_lore"]
+
+append function_tag minecraft:tick {
+    "values": [
+        "dungeon:load/tick",
+        "dungeon:tick/stat/defense_calculate",
+        "dungeon:tick/stat/damage_calculate",
+        "dungeon:tick/timer",
+        "dungeon:tick",
+        "dungeon:tick/stat/overflow_corrector"
+    ]
+}
+
+append function_tag minecraft:load {
+    "values": [
+        "dungeon:load/scoreboards",
+        "dungeon:tick/stat/regen"
+    ]
+}
+
+merge entity_type_tag dungeon:monsters {
+    "values": [
+        "minecraft:husk",
+        "minecraft:zombie",
+        "minecraft:skeleton",
+        "minecraft:creeper"
+    ]
+}
+
+
+
+function dungeon:tick:
+    execute as @e[type=#dungeon:monsters] run function dungeon:load/entity/name
+    execute as @a run function dungeon:tick/stat/get_from_item
+    execute as @a at @s run function dungeon:tick/entity/spawning
+    
+
+
+
+
+
+
+function dungeon:load/animate_intro:
+    for i in range(100):
+        z = 27 + (i/6)
+        e = 100-i
+        execute as @s[scores={timer=e}] tp @s 29 -54 z facing 29 -55 49
+
+# -------------------------
+#   This is setup for when a player
+#   first joins the world.
+# -------------------------
+function dungeon:load/scoreboards:
+    scoreboard objectives add health dummy "Health"
+    scoreboard objectives add healthregen dummy "HealthRegen"
+    scoreboard objectives add defence dummy "Defence"
+    scoreboard objectives add mana dummy "Mana"
+    scoreboard objectives add manaregen dummy "ManaRegen"
+    scoreboard objectives add damage dummy "Damage" 
+    scoreboard objectives add timer dummy "Timer"
+    scoreboard objectives add damage minecraft.custom:minecraft.damage_taken "Damage"
+
+    scoreboard objectives add maxhealth dummy "MaxHealth"
+    scoreboard objectives add maxdefence dummy "MaxDefence"
+    scoreboard objectives add maxmana dummy "MaxMana"
+    scoreboard objectives add const dummy "Const"
+    scoreboard objectives add defence_calc dummy "DefenceCalc"
+
+function dungeon:load/first_join:
+    execute unless entity @s[scores={timer=0..100}] run scoreboard players set @s timer 100
+    function dungeon:load/animate_intro
+    execute as @s[scores={timer=0}]:
+        scoreboard players set @s health 100
+        scoreboard players set @s defence 100
+        scoreboard players set @s mana 100
+        scoreboard players set @s timer 0
+        scoreboard players set @s defence_calc 0
+        scoreboard players set @s healthregen 1
+        scoreboard players set @s manaregen 1
+        scoreboard players set @s maxhealth 100
+        scoreboard players set @s maxdefence 100
+        scoreboard players set @s maxmana 100
+        attribute @s minecraft:max_health base set 100000000000000000000000000000
+        effect give @s minecraft:saturation infinite 100 true
+        tag @s add first_join
+
+    #This is a bug checker if anyone makes a not flat world
+    execute unless block 0 -56 0 air run tellraw @a [{"text":"[WARNING] The world is not super-flat or has structures enabled","bold":true,"color":"#ff0000"}]
+
+
+function dungeon:load/tick:
+    execute as @a[tag=!first_join] at @s run function dungeon:load/first_join
+    # SHOW TITLE BAR
+    execute as @a run title @s actionbar ["",{"text":"Health: ","color":"red"},{"score":{"name":"@s","objective":"health"},"color":"red"},{"text":" ","color":"red"},"| ",{"text":"Defence: ","color":"blue"},{"score":{"name":"@s","objective":"maxdefence"},"color":"blue"},{"text":" ","color":"blue"},"| ",{"text":"Mana: ","color":"light_purple"},{"score":{"name":"@s","objective":"mana"},"color":"light_purple"}]
+
+
+# -------------------------
+#   This is all stats
+#   and stuff.
+# -------------------------
+###################################################################################################################################
+function dungeon:tick/stat/regen:
+    execute as @a if score @s health < @s maxhealth run scoreboard players operation @s health += @s healthregen
+    execute as @a if score @s mana < @s maxmana run scoreboard players operation @s mana += @s manaregen
+    schedule function dungeon:tick/stat/regen 15t
+
+function dungeon:tick/timer:
+    execute as @a[scores={timer=1..}] run scoreboard players remove @s timer 1
+
+function dungeon:tick/stat/defense_calculate:
+
+	execute as @a run scoreboard players operation @s defence = @s maxdefence
+	scoreboard players set const const 100
+	execute as @a run scoreboard players operation @s defence_calc = @s defence
+	
+	execute as @a run scoreboard players add @s defence_calc 300
+	execute as @a run scoreboard players operation @s defence *= const const
+	execute as @a run scoreboard players operation @s defence /= @s defence_calc
+
+function dungeon:tick/stat/damage_calculate:
+    scoreboard players set const const 5
+    execute as @a run scoreboard players operation @s damage *= const const
+    execute as @a run scoreboard players operation @s damage /= @s defence
+    execute as @a run scoreboard players operation @s health -= @s damage
+
+function dungeon:tick/stat/get_from_item:
+    scoreboard players set @s maxmana 100
+    execute store result score @s const run data get entity @s SelectedItem.components."minecraft:custom_data".mana
+    scoreboard players operation @s maxmana += @s const
+
+    scoreboard players set @s maxhealth 100
+    execute store result score @s const run data get entity @s SelectedItem.components."minecraft:custom_data".health
+    scoreboard players operation @s maxhealth += @s const
+
+    scoreboard players set @s maxdefence 100
+    execute store result score @s const run data get entity @s SelectedItem.components."minecraft:custom_data".defence
+    scoreboard players operation @s maxdefence += @s const
+
+    scoreboard players set @s healthregen 1
+    execute store result score @s const run data get entity @s SelectedItem.components."minecraft:custom_data".health_regen
+    scoreboard players operation @s healthregen += @s const
+
+    scoreboard players set @s manaregen 1
+    execute store result score @s const run data get entity @s SelectedItem.components."minecraft:custom_data".mana_regen
+    scoreboard players operation @s manaregen += @s const
+
+    
+
+function dungeon:tick/stat/overflow_corrector:
+    execute as @a if score @s health > @s maxhealth run scoreboard players operation @s health = @s maxhealth
+    execute as @a if score @s mana > @s maxmana run scoreboard players operation @s mana = @s maxmana
+    execute as @a if score @s defence > @s maxdefence run scoreboard players operation @s defence = @s maxdefence
+
+############################################################################################################################
+
+
+
+
+# This is functions for entity naming
+function dungeon:load/entity/name:
+    data modify storage name:entity Data set value {Tag: "", HP: 0}
+    data modify storage name:entity Data.Tag set from entity @s data.name
+    execute store result storage name:entity Data.HP int 1 run data get entity @s Health
+    function dungeon:tick/entity/name with storage name:entity Data
+
+function dungeon:tick/entity/name:
+    $data modify entity @s CustomName set value [{"text":"< ","bold":true,"color":"#ff0000"}, {"text":"$(Tag)","bold":true,"color":"#ff0000"}, {"text":" | HP: ","bold":true,"color":"#ff0000"}, {"text":"$(HP)","bold":true,"color":"#ff0000"}, {"text":" >","bold":true,"color":"#ff0000"}]
+    data modify entity @s CustomNameVisible set value 1b
+
+
+
+
+#############################################################################################################################
+
+# -------------------------
+#   This is to register and create
+#   monsters
+# -------------------------
+
+
+mob_register = config.__MOB__
+
+
+
+
+function dungeon:tick/entity/spawning:
+  for MOB in mob_register:
+    format_name = f'"{MOB.name}"'
+    nbt = f"data:{{name:{format_name}}},Health:{MOB.health},attributes:[{{id:max_health,base:{MOB.health}}}],drop_chances:{{mainhand:0f,offhand:0f,head:0f,chest:0f,legs:0f,feet:0f,body:0f,saddle:0f}}"
+    extra_nbt = str(MOB.nbt)
+    if extra_nbt:
+      nbt = f"{{{nbt+","+extra_nbt}}}"
+    else:
+      nbt = f"{{{nbt}}}"
+    command = f"summon {MOB.type} ~ ~ ~ {nbt}"
+    format_name = MOB.name.replace(" ","_").lower()
+    format_function = f"dungeon:tick/entity/spawning/{format_name}"
+    execute as @a at @e[type=!minecraft:player,distance=..7,tag=format_name]:
+      function format_function
+      function dungeon:tick/entity/spawning_particle_sound
+      execute as @n[type=!minecraft:player,distance=..1,tag=format_name] run kill @s
+    ctx.data["dungeon:tick/entity/spawning/"+format_name] = Function(
+    command
+    )
+
+function dungeon:tick/entity/spawning_particle_sound:
+  particle dust_color_transition{from_color:[0.31,0.1,0.03],to_color:[0.66,0.32,0.14],scale:2} ~ ~1 ~ 0.5 1 0.5 0 50 normal
+  playsound minecraft:entity.magma_cube.jump record @a ~ ~ ~ 20 0 1
+
+function admin:give/all_mob_spawneggs:
+  format_name = MOB.name.replace(" ","_").lower()
+  for MOB in mob_register:
+    give @p creeper_spawn_egg[entity_data={id:"minecraft:marker",Tags:[format_name]},item_name=["",{"text":"Name ","bold":true,"italic":false,"color":"red"},{"text": MOB.name ,"italic":false},{"text":"  Health ","bold":true,"italic":false,"color":"green"},{"text":str(MOB.health),"italic":false},{"text":"  Type ","bold":true,"italic":false,"color":"aqua"},{"text":MOB.type,"italic":false}]] 1
+
+
+#############################################################################################################################
+
+Item_register = config.__ITEM__
+
+
+
+function dungeon:item/main_checker:
+    say hi
+    execute at @s as @n[type=!player,nbt={HurtTime:10s}] at @s run say hi
+    advancement revoke @s through minecraft:recipes/building_blocks/bamboo_mosaic_stairs
+
+
+def data_helper(item):
+    custom_data = {}
+    
+    if 'mana' in item and item['mana'] >= 0:
+        custom_data['mana'] = item['mana']
+    
+    if 'health' in item and item['health'] >= 0:
+        custom_data['health'] = item['health']
+
+    if 'health_regen' in item and item['health_regen'] >= 0:
+        custom_data['health_regen'] = item['health_regen']
+
+    if 'mana_regen' in item and item['mana_regen'] >= 0:
+        custom_data['mana_regen'] = item['mana_regen']
+
+    if 'defence' in item and item['defence'] >= 0:
+        custom_data['defence'] = item['defence']
+
+    if 'ability' in item:
+      custom_data['requirement'] = item.ability.requirement
+      print(custom_data['requirement'])
+        
+    return custom_data
+
+def enchantment_helper(item):
+    custom_data = {}
+    
+    if 'damage' in item and item['damage'] >= 0:
+        custom_data['dungeon:damage'] = item['damage']
+    
+    if 'strength' in item and item['strength'] >= 0:
+        custom_data['dungeon:strength'] = item['strength']
+
+    return custom_data
+
+for ITEM in Item_register:
+    #This is a common item for a stick/sword
+    ctx.data["dungeon:weapon/"+ITEM.item_name.lower().replace(" ","_")] = LootTable(
+    {
+    "pools": [
+        {
+        "rolls": 1,
+        "entries": [
+            {
+            "type": "minecraft:item",
+            "name": "minecraft:stick",
+            "weight": 1,
+            "quality": 1,
+            "functions": [
+                {
+                "function": "minecraft:set_components",
+                "components": {
+                    "minecraft:tooltip_style": ITEM.rarity.lower(),
+                    "minecraft:custom_data": 
+                    data_helper(ITEM)
+                    ,
+                    "minecraft:enchantments": 
+                    enchantment_helper(ITEM)
+                    ,
+                    "minecraft:enchantment_glint_override": false,
+                    "minecraft:item_model": "minecraft:acacia_sign",
+                    "minecraft:tooltip_display": {
+                    "hide_tooltip": false,
+                    "hidden_components": [
+                        "minecraft:attribute_modifiers",
+                        "minecraft:unbreakable",
+                        "minecraft:equippable",
+                        "minecraft:enchantable",
+                        "minecraft:enchantments"
+                    ]
+                    },
+                    "minecraft:unbreakable": {},
+                    "minecraft:custom_name": {
+                    "text": ITEM.item_name.capitalize(),
+                    "color": rarity_helper(ITEM.rarity),
+                    "italic": false
+                    }
+                }
+                },
+                {
+                "function": "minecraft:set_lore",
+                "lore": [
+                    {
+                    "text": ITEM.rarity.capitalize()+" Weapon",
+                    "color": rarity_helper(ITEM.rarity),
+                    "bold": true,
+                    "italic": false
+                    },
+                    *lore_helper(ITEM)[0::]
+                    
+                ],
+                "mode": "insert"
+                }
+            ]
+            }
+        ]
+        }
+    ]
+    }
+    )
+
+
+
+
+
+
+
+
+
+
+ctx.data["dungeon:slow"] = Enchantment({
+  "description": "",
+  "supported_items": [
+    "minecraft:bow",
+    "minecraft:stick",
+    "minecraft:crossbow"
+  ],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 0,
+  "slots": [
+    "mainhand"
+    ],
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "attribute": "minecraft:gravity",
+        "id": "minecraft:",
+        "amount": 0.1,
+        "operation": "add_value"
+      },
+      {
+        "attribute": "minecraft:movement_speed",
+        "id": "minecraft:",
+        "amount": -0.04,
+        "operation": "add_value"
+      }
+    ]
+  }
+})
+
+
+ctx.data["dungeon:size"] = Enchantment(
+{
+  "description": "",
+  "supported_items": [
+    "minecraft:bow",
+    "minecraft:stick",
+    "minecraft:crossbow"
+  ],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 0,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "attribute": "minecraft:scale",
+        "id": "minecraft:",
+        "amount": -0.5,
+        "operation": "add_value"
+      }
+    ]
+  }
+})
+
+
+
+
+
+
+
+
+
+
+ctx.data["dungeon:damage"] = Enchantment({
+  "description": "",
+  "supported_items": [
+    "bow",
+    "minecraft:stick",
+    "minecraft:crossbow"
+  ],
+  "weight": 1,
+  "max_level": 255,
+  "min_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 0,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:damage": [
+      {
+        "effect": {
+          "type": "minecraft:add",
+          "value": {
+            "type": "minecraft:linear",
+            "base": 1,
+            "per_level_above_first": 1
+          }
+        }
+      }
+    ]
+  }
+})
+
+ctx.data["dungeon:strength"] = Enchantment({
+  "description": "",
+  "supported_items": [
+    "bow",
+    "minecraft:stick",
+    "minecraft:crossbow"
+  ],
+  "weight": 1,
+  "max_level": 255,
+  "min_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 0,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:damage": [
+      {
+        "effect": {
+          "type": "minecraft:multiply",
+          "factor": {
+            "type": "minecraft:fraction",
+            "numerator": {
+              "type": "minecraft:linear",
+              "base": 20,
+              "per_level_above_first": 1
+            },
+            "denominator": 20
+          }
+        }
+      }
+    ]
+  }
+})
+
+ctx.data["dungeon:append_lore"] = ItemModifier({
+    "function": "minecraft:set_lore",
+    "mode": "append",
+    "lore": [
+        {"text": "+5 Fire Damage", "color": "gold", "italic": False}
+    ]
+})

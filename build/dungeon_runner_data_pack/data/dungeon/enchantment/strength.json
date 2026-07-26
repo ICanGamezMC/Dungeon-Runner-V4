@@ -1,0 +1,40 @@
+{
+  "description": "",
+  "supported_items": [
+    "bow",
+    "minecraft:stick",
+    "minecraft:crossbow"
+  ],
+  "weight": 1,
+  "max_level": 255,
+  "min_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 0,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 0,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:damage": [
+      {
+        "effect": {
+          "type": "minecraft:multiply",
+          "factor": {
+            "type": "minecraft:fraction",
+            "numerator": {
+              "type": "minecraft:linear",
+              "base": 20,
+              "per_level_above_first": 1
+            },
+            "denominator": 20
+          }
+        }
+      }
+    ]
+  }
+}

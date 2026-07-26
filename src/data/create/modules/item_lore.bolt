@@ -1,0 +1,143 @@
+def format_ability_description(description_string: str) -> list:
+    lines = description_string.split('/n')
+    desc_components = []
+    
+    for line in lines:
+        desc_components.append({
+            "text": line,
+            "color": "dark_gray",
+            "italic": False
+        })
+        
+    return desc_components
+
+def get_item_lore(item)->list:
+    components = []
+    
+    if 'damage' in item:
+        components.append({
+            "text": "Damage : ",
+            "extra": [
+                {
+                    "text": str(item['damage']),
+                    "color": "red",
+                    "bold": True
+                }
+            ],
+            "color": "gray",
+            "italic": False
+        })
+    if 'strength' in item:
+        components.append({
+            "text": "Strength : ",
+            "extra": [
+                {
+                    "text": str(item['strength']),
+                    "color": "red",
+                    "bold": True
+                }
+            ],
+            "color": "gray",
+            "italic": False
+        })
+    
+    if 'mana' in item:
+        components.append({
+            "text": "Mana : ",
+            "extra": [
+                {
+                    "text": str(item['mana']),
+                    "color": "light_purple",
+                    "bold": True
+                }
+            ],
+            "color": "gray",
+            "italic": False
+        })
+    
+    if 'health' in item:
+        components.append({
+            "text": "Health : ",
+            "extra": [
+                {
+                    "text": str(item['health']),
+                    "color": "green",
+                    "bold": True
+                }
+            ],
+            "color": "gray",
+            "italic": False
+        })
+
+    if 'defence' in item:
+        components.append({
+            "text": "Defence : ",
+            "extra": [
+                {
+                    "text": str(item['defence']),
+                    "color": "aqua",
+                    "bold": True
+                }
+            ],
+            "color": "gray",
+            "italic": False
+        })
+    if 'health_regen' in item:
+        components.append({
+            "text": "Health Regen : ",
+            "extra": [
+                {
+                    "text": str(item['health_regen']),
+                    "color": "green",
+                    "bold": True
+                }
+            ],
+            "color": "gray",
+            "italic": False
+        })
+
+    if 'mana_regen' in item:
+        components.append({
+            "text": "Mana Regen : ",
+            "extra": [
+                {
+                    "text": str(item['mana_regen']),
+                    "color": "light_purple",
+                    "bold": True
+                }
+            ],
+            "color": "gray",
+            "italic": False
+        })
+
+    
+    if 'ability' in item:
+        components.append({
+          "text": "------------------------------",
+          "color": "gold",
+          "italic": False
+        })
+        
+        components.append({
+          "text": "Special Ability : ",
+          "extra": [
+            {
+              "text": item['ability'].get('name', 'Unknown'),
+              "bold": False
+            }
+          ],
+          "color": "yellow",
+          "bold": True,
+          "italic": False
+        })
+        
+        components.extend(format_ability_description(item['ability'].get('description', '')))
+
+        components.append({
+          "text": "------------------------------",
+          "color": "gold",
+          "italic": False
+        })
+        
+        
+    return components

@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:recipes/building_blocks/bamboo_mosaic_stairs",
+  "criteria": {
+    "special": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "player": {
+          "slots": {
+            "weapon.mainhand": {
+              "predicates": {
+                "minecraft:custom_data": "{requirement:hurt_player}"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "dungeon:item/main_checker"
+  }
+}

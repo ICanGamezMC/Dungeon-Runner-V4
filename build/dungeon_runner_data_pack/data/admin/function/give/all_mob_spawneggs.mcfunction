@@ -1,0 +1,1 @@
+give @p creeper_spawn_egg[entity_data={id: "minecraft:marker", Tags: ["john_pork"]}, item_name=["", {text: "Name ", bold: true, italic: false, color: "red"}, {text: "JOHN PORK", italic: false}, {text: "  Health ", bold: true, italic: false, color: "green"}, {text: "10", italic: false}, {text: "  Type ", bold: true, italic: false, color: "aqua"}, {text: "husk", italic: false}]] 1
