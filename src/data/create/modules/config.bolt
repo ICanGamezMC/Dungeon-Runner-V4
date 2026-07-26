@@ -17,7 +17,10 @@ Demo_Item = {
         name:"test",
         description:"this is a/ndescription for doing basic things",
         requirement:"hurt_entity",
-        output:""
+        output:[
+            "healing_touch",
+            "speed_boost"
+        ]
     }
 }
 
