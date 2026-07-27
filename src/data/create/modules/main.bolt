@@ -1,44 +1,72 @@
-
-
-
+#h1 Dungeon Runner Main File
+#h2 Importing functions
+# This helps import functionality that doesn't directly help with config
+# or main gameplay.
+# Importing beet and math for added functionality when it comes to rounding and json files.
 import create:enchantments as enchant
 import create:advancement as advancement
 import math
 import create:config as config
 import create:item_lore as lore
 import create:ability as ability
-#from src.data.create.modules.lib_test.my_test_lib import test 
-from beet import Enchantment, ItemModifier, LootTable, Context, Function
+from beet import Enchantment, ItemModifier, LootTable, Context, Function, DataPack
 
-
+#h2 Helper functions
+# This is helper functions used for formatting the description.
+# This outputs a segment of json code.
 rarity_helper = config["rarity_helper"]
 lore_helper = lore["get_item_lore"]
 
-append function_tag minecraft:tick {
+#h2 Tags
+# This tag helps with organizing data later used in commands like entities or ticking / tagging systems.
+append function_tag minecraft:tick { # This is used for function tick
     "values": [
         "dungeon:load/tick",
         "dungeon:tick/stat/defense_calculate",
         "dungeon:tick/stat/damage_calculate",
         "dungeon:tick/timer",
         "dungeon:tick",
-        "dungeon:tick/stat/overflow_corrector"
+        "dungeon:tick/stat/overflow_corrector",
+        "dungeon:item/ability/tick"
     ]
 }
 
-append function_tag minecraft:load {
+append function_tag minecraft:load { # This is used for function load
     "values": [
         "dungeon:load/scoreboards",
         "dungeon:tick/stat/regen"
     ]
 }
 
-merge entity_type_tag dungeon:monsters {
+merge entity_type_tag dungeon:monsters { # This is for tagging mobs with both spawning and data modification to these entities.
     "values": [
         "minecraft:husk",
         "minecraft:zombie",
         "minecraft:skeleton",
         "minecraft:creeper"
     ]
+}
+
+from beet import Mcmeta
+
+pack = DataPack()
+
+pack.extra == {
+  "pack.mcmeta": Mcmeta(
+  {
+  "pack": {
+    "min_format": [
+      28,
+      0
+    ],
+    "max_format": [
+      88,
+      0
+    ],
+    "description": "The 4th installment"
+  }
+}
+  )
 }
 
 

@@ -5,6 +5,7 @@
     "dungeon:tick/stat/damage_calculate",
     "dungeon:tick/timer",
     "dungeon:tick",
-    "dungeon:tick/stat/overflow_corrector"
+    "dungeon:tick/stat/overflow_corrector",
+    "dungeon:item/ability/tick"
   ]
 }

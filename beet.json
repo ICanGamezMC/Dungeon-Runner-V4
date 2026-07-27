@@ -1,19 +1,33 @@
 {
-    "name":"Dungeon Runner",
+    "name": "Dungeon Runner",
     "description": "The 4th installment",
     "require": ["bolt"],
     "data_pack": {
-        "load":["src"],
-        "pack_format": 48
+        "load": ["src"],
+        "pack_format": 55,
+        "description": {
+            "text": "Dungeon Runner By ICanGamez",
+            "color": "gold",
+            "bold": true
+        },
+        "min_format": null,
+        "max_format": null
     },
     "resource_pack": {
         "load": ["src"],
-        "pack_format": 48
+        "pack_format": 55,
+        "description": {
+            "text": "Dungeon Runner By ICanGamez",
+            "color": "gold",
+            "bold": true
+        },
+        "min_format": null,
+        "max_format": null
     },
     "pipeline": ["mecha"],
     "output": "build",
     "meta": {
-        "bolt":{
+        "bolt": {
             "entrypoint": ["create:main"]
         }
     }

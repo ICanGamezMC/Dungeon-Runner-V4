@@ -1,7 +1,32 @@
 
+import math
+
+from create:helper import create_circle
 
 
 
 
-function dungeon:item/ability/fire_starter:
+function dungeon:item/ability/tick:
+    execute as @e[tag=tick] run scoreboard players add @s timer 1
+    execute as @e[nbt={data:{ability:"healing_circle"}},type=minecraft:armor_stand] at @s run function dungeon:item/ability/healing_circle
+
+
+function dungeon:item/ability/healing_circle:
+    for i in range(120):
+        if i%20 == 0:
+             execute if entity @s[scores={timer= i }]:
+                create_circle(5.0, 128, "dust{color:[0.02,1.0,0.0],scale:2}")
+                playsound dungeon:shimmer.1 record @a[distance=..10] ~ ~ ~ 10 1.4 1
+                execute at @a[distance=..5] run particle minecraft:heart ~ ~1 ~ .5 1 .5 0.1 10 normal
+                execute as @a[distance=..5] run scoreboard players add @s health 10 
+
+    kill @s[scores={timer=120..}]
+
+
+function dungeon:item/ability/test:
     say hi
+
+function dungeon:item/ability/test:
+    say hi
+
+# particle dust 1.0 0.0 0.0 1.0 ~{x} ~ ~{z} 0 0 0 0 1

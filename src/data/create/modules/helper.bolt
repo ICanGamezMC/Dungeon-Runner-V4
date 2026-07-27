@@ -1,0 +1,12 @@
+import math
+
+def create_circle(radius, steps, particle_type="dust 1.0 0.0 0.0 1.0"):
+    """Generates a circle of particles around the current execution position."""
+    for i in range(steps):
+        angle = (i / steps) * 2 * math.pi
+        x = round(radius * math.cos(angle), 3)
+        z = round(radius * math.sin(angle), 3)
+        
+        # Use cmd() with an f-string to safely interpolate the particle type and coordinates
+        particle f"{particle_type}" ~x ~ ~z 0 0 0 0 1
+    

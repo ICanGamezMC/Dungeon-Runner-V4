@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dungeon:block/brick/brick_1"
+      },
+      {
+        "model": "dungeon:block/brick/brick_2"
+      },
+      {
+        "model": "dungeon:block/brick/brick_3"
+      },
+      {
+        "model": "dungeon:block/brick/brick_4"
+      }
+    ]
+  }
+}

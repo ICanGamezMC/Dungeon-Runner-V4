@@ -1,0 +1,12 @@
+{
+  "shimmer.1": {
+    "sounds": [
+      {
+        "name": "dungeon:shimmer1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "magic used"
+  }
+}
